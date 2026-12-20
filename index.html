@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CRYPTON AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CRYPTON AI</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111d2e;--muted:#8da0b8;--line:#26364c;--green:#40d6a2;--red:#ff7185;--gold:#f6c76b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1b2b,#07101c 55%);color:#f4f7fb;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px}.brand{font-weight:850;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--green)}.pill{font-size:11px;border:1px solid #326b5e;color:var(--green);padding:7px 10px;border-radius:30px;font-weight:800}
+.card{background:linear-gradient(145deg,#14243a,#101a2a);border:1px solid var(--line);border-radius:19px;padding:17px;margin:12px 0;box-shadow:0 12px 30px #0002}
+.kicker{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px}.balance{font-size:32px;font-weight:800;margin:8px 0}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.metrics{display:flex;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px solid var(--line);font-size:12px}
+h2{font-size:14px;letter-spacing:.7px;margin:0 0 13px}.coin{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.coin:first-of-type{border-top:0}.symbol{font-weight:750}.sub{font-size:11px;color:var(--muted);margin-top:3px}.price{text-align:right;font-variant-numeric:tabular-nums}.change{text-align:right;font-size:12px;margin-top:3px}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;background:var(--green);color:#07151a;font-size:13px}button.secondary{background:#26364c;color:#eaf0f7}button.stop{background:#4b2632;color:#ff9cac}button:disabled{opacity:.4}
+.full{width:100%;margin-top:10px}.status{font-size:12px;color:var(--muted);line-height:1.5;margin-top:9px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}input{width:100%;background:#091422;border:1px solid var(--line);border-radius:10px;padding:11px;color:white;font-size:15px}
+.trade{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:12px}.warn{background:#2b2416;border:1px solid #62502c;color:#f3d89b;border-radius:13px;padding:12px;font-size:11px;line-height:1.5;margin:14px 0}.footer{text-align:center;color:#72839a;font-size:10px;padding:12px}
+@media(min-width:600px){body{padding-top:24px}.balance{font-size:38px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">◈ CRYPTON <span>AI</span><div class="sub">OKX MARKET • PAPER TRADING</div></div><div class="pill" id="connection">BAĞLANIYOR</div></header>
+<section class="card">
+ <div class="kicker">SANAL PORTFÖY BAKİYESİ</div><div class="balance" id="balance">10,000.00 USDT</div>
+ <div id="pnl" class="positive">+0.00 USDT (+0.00%)</div>
+ <div class="metrics"><div><div class="muted">Başlangıç</div><b>10,000 USDT</b></div><div><div class="muted">Gerçekleşen P/L</div><b id="realized">0.00 USDT</b></div><div><div class="muted">İşlem</div><b id="tradeCount">0</b></div></div>
+</section>
+<section class="card">
+ <div class="row"><h2>BOT KONTROLÜ</h2><span class="pill" id="botState">DURDURULDU</span></div>
+ <div class="row"><div><b id="strategyTitle">Kural tabanlı demo stratejisi</b><div class="sub" id="botStatus">Canlı veri bekleniyor.</div></div><button id="toggleBot">BOTU BAŞLAT</button></div>
+ <div class="settings" style="margin-top:15px">
+  <div><label for="risk">İşlem bütçesi (USDT)</label><input id="risk" type="number" min="10" max="1000" value="100"></div>
+  <div><label for="loss">Günlük zarar limiti (USDT)</label><input id="loss" type="number" min="10" max="1000" value="200"></div>
+ </div>
+ <div class="status">Demo motoru EMA(9)/EMA(21) kesişimini örnek sinyal olarak kullanır. Bot açıkken yalnızca sanal işlemler yapar.</div>
+</section>
+<section class="card"><div class="row"><h2>CANLI PİYASALAR</h2><span class="sub">OKX public WebSocket</span></div><div id="markets"></div><div class="status" id="marketStatus">OKX'e bağlanılıyor…</div></section>
+<section class="card"><div class="row"><h2>SON DEMO İŞLEMLERİ</h2><button class="secondary" id="reset">SIFIRLA</button></div><div id="trades"><div class="muted sub">Henüz işlem yok.</div></div></section>
+<div class="warn"><b>ÖNEMLİ — DEMO MODU:</b> Bu uygulama OKX'in herkese açık piyasa akışını okur ve sanal bakiye üzerinde simülasyon yapar. Gerçek emir göndermez, OKX hesabına bağlanmaz ve gerçek para kullanmaz. “AI” adı ürün markasıdır; bu prototipte makine öğrenmesi değil, açıklanabilir EMA kuralı vardır. Kâr garantisi yoktur.</div>
+<div class="footer">CRYPTON AI • İlk web uygulaması prototipi</div>
+</main>
+<script>
+const ids=["BTC-USDT","ETH-USDT","SOL-USDT","XRP-USDT"];
+const names={"BTC-USDT":"Bitcoin","ETH-USDT":"Ethereum","SOL-USDT":"Solana","XRP-USDT":"XRP"};
+const market={}; ids.forEach(id=>market[id]={id,price:null,change:0,history:[],ema9:null,ema21:null,position:null});
+let ws=null,bot=false,balance=10000,start=10000,realized=0,trades=[],dailyStart=Date.now(),dailyLoss=200;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function render(){
+ $("balance").textContent=money(balance)+" USDT";
+ const p=balance-start; $("pnl").textContent=(p>=0?"+":"")+money(p)+" USDT ("+(p/start*100).toFixed(2)+"%)"; $("pnl").className=p>=0?"positive":"negative";
+ $("realized").textContent=money(realized)+" USDT"; $("tradeCount").textContent=trades.length;
+ $("botState").textContent=bot?"ÇALIŞIYOR":"DURDURULDU"; $("botState").style.color=bot?"var(--green)":"var(--muted)";
+ $("toggleBot").textContent=bot?"BOTU DURDUR":"BOTU BAŞLAT"; $("toggleBot").className=bot?"stop":"";
+ $("markets").innerHTML=ids.map(id=>{let m=market[id];return `<div class="coin"><div><div class="symbol">${id}</div><div class="sub">${names[id]}</div></div><div class="price">${m.price?money(m.price):"—"}<div class="change ${m.change>=0?"positive":"negative"}">${m.change>=0?"+":""}${m.change.toFixed(2)}%</div></div><button class="secondary" onclick="manualBuy('${id}')" ${!m.price?"disabled":""}>DEMO AL</button></div>`}).join("");
+ $("trades").innerHTML=trades.length?trades.slice(0,8).map(t=>`<div class="trade"><span class="${t.side==="AL"?"positive":"negative"}"><b>${t.side}</b> ${t.id}</span><span>${money(t.price)} USDT</span><span>${new Date(t.time).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</span></div>`).join(""):'<div class="muted sub">Henüz işlem yok.</div>';
+}
+function ema(prev,price,period){let k=2/(period+1);return prev===null?price:price*k+prev*(1-k)}
+function onTicker(t){
+ let m=market[t.instId];if(!m)return;
+ const px=Number(t.last);if(!px)return;
+ m.price=px;if(t.open24h)m.change=(px/Number(t.open24h)-1)*100;
+ m.history.push(px);if(m.history.length>100)m.history.shift();
+ m.ema9=ema(m.ema9,px,9);m.ema21=ema(m.ema21,px,21);
+ if(bot)strategy(m);render();
+}
+function trade(side,m,qty){
+ const cost=qty*m.price;
+ if(side==="AL"){if(cost>balance)return;balance-=cost;m.position={qty,entry:m.price};}
+ else {if(!m.position)return;const proceeds=qty*m.price;balance+=proceeds;const pl=(m.price-m.position.entry)*qty;realized+=pl;m.position=null;}
+ trades.unshift({side,id:m.id,price:m.price,qty,time:Date.now()});$("botStatus").textContent=`Son işlem: ${side} ${m.id}`;
+}
+function manualBuy(id){const m=market[id];if(!m.price)return;const budget=Math.min(Number($("risk").value)||100,balance);trade("AL",m,budget/m.price);render();}
+function strategy(m){
+ dailyLoss=Number($("loss").value)||200;
+ if(Date.now()-dailyStart>86400000){dailyStart=Date.now();start=balance;}
+ if(start-balance>=dailyLoss){bot=false;$("botStatus").textContent="Günlük zarar limiti doldu; bot durduruldu.";return;}
+ if(m.ema9===null||m.ema21===null)return;
+ if(!m.position&&m.ema9>m.ema21){const budget=Math.min(Number($("risk").value)||100,balance);if(budget>=10)trade("AL",m,budget/m.price);}
+ else if(m.position&&m.ema9<m.ema21){trade("SAT",m,m.position.qty);}
+}
+function connect(){
+ try{ws=new WebSocket("wss://ws.okx.com:8443/ws/v5/public");
+ ws.onopen=()=>{ $("connection").textContent="OKX CANLI";$("connection").style.color="var(--green)";$("marketStatus").textContent="OKX canlı ticker akışı bağlı.";ws.send(JSON.stringify({op:"subscribe",args:ids.map(instId=>({channel:"tickers",instId}))}));};
+ ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.data)d.data.forEach(onTicker);}catch(_){}};
+ ws.onerror=()=>{$("marketStatus").textContent="WebSocket bağlantı hatası. Yeniden deneniyor…";};
+ ws.onclose=()=>{$("connection").textContent="YENİDEN BAĞLANIYOR";$("connection").style.color="var(--gold)";setTimeout(connect,4000);};
+ }catch(e){$("marketStatus").textContent="Canlı bağlantı başlatılamadı.";}
+}
+$("toggleBot").onclick=()=>{bot=!bot;$("botStatus").textContent=bot?"EMA(9)/EMA(21) demo stratejisi etkin.":"Bot durduruldu.";render();};
+$("reset").onclick=()=>{bot=false;balance=10000;start=10000;realized=0;trades=[];ids.forEach(id=>market[id].position=null);dailyStart=Date.now();$("botStatus").textContent="Demo hesap sıfırlandı.";render();};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();connect();
+</script>
+</body></html>
